@@ -10,12 +10,17 @@
 static int init_seed = 0;  // Random seed 1 удаа эхлүүлнэ
 
 /*
-  Оруулан эрэмбэлэх функц.
-  [lo, hi] завсрах тоонуудыг оруулан эрэмбэлэх аргаар эрэмбэлнэ.
+  Оруулан эрэмбэлэх функц (БУУРАХ дарааллаар).
 */
 static void insertion_sort(int a[], int lo, int hi)
 {
-        /* Оруулан эрэмбэлэх аргыг хэрэгжүүл */
+        int i, j, v;
+        for (i = lo + 1; i <= hi; i++) {
+                v = a[i];
+                for (j = i - 1; j >= lo && a[j] < v; j--)
+                        a[j + 1] = a[j];
+                a[j + 1] = v;
+        }
 }
 
 /*
@@ -50,16 +55,34 @@ static void random_shuffle(int a[], int lo, int hi)
 }
 
 /*
-  1-pivot хурдан эрэмбэлэх функц.
+  1-pivot хурдан эрэмбэлэх функц (буурах дараалал, 3-way partition).
+  Давхардсан утга олонтай (жишээ нь хэмжээ 1-тэй бүрдэл) үед ч хурдан.
 */
 static void _single_pivot_qsort(int a[], int lo, int hi)
 {
-        /* Энд quicksort хэрэгжүүл */
+        if (hi - lo + 1 <= CUTOFF) {
+                insertion_sort(a, lo, hi);
+                return;
+        }
+
+        int v = a[lo];
+        int lt = lo, gt = hi, i = lo + 1;
+
+        while (i <= gt) {
+                if (a[i] > v)
+                        swap(&a[lt++], &a[i++]);
+                else if (a[i] < v)
+                        swap(&a[i], &a[gt--]);
+                else
+                        i++;
+        }
+        /* a[lo..lt-1] > v, a[lt..gt] == v, a[gt+1..hi] < v */
+        _single_pivot_qsort(a, lo, lt - 1);
+        _single_pivot_qsort(a, gt + 1, hi);
 }
 
 /*
   wrapper function for _single_pivot_qsort
-  _single_pivot_qsort-ыг дуудахад ашиглах функц
  */
 void single_pivot_qsort(int a[], int lo, int hi)
 {
@@ -68,7 +91,7 @@ void single_pivot_qsort(int a[], int lo, int hi)
 }
 
 /*
-  Dual-pivot хурдан эрэмбэлэх функц
+  Dual-pivot хурдан эрэмбэлэх функц (энэ даалгаварт шаардлагагүй)
 */
 static void _dual_pivot_qsort(int a[], int lo, int hi)
 {
@@ -77,13 +100,8 @@ static void _dual_pivot_qsort(int a[], int lo, int hi)
         */
 	
 }
-/*
-  wrapper function for _dual_pivot_qsort
-  _dual_pivot_qsort-ыг дуудахад ашиглах функц
-*/
 void dual_pivot_qsort(int a[], int lo, int hi)
 {
         random_shuffle(a, lo, hi);
         _dual_pivot_qsort(a, lo, hi);
 }
-
