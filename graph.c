@@ -1,4 +1,3 @@
-
 #include "DS.h"
 
 /*
@@ -19,12 +18,42 @@ void gr_init_graph(Graph *g, int n)
 
 /*
   Гүний хайлтаар холбоост бүрдлүүдийг олох функц.
+  Стек ашигласан (рекурсгүй) DFS.
 */
 void gr_connected_components(Graph *g, int *cc)
 {
     cc[0] = 0;
 
-    /* Энд функцийг хэрэгжүүл */
+    int n = g->n;
+    char *visited = (char *) calloc(n + 1, sizeof(char));
+    int *stack = (int *) malloc(sizeof(int) * (n + 1));
+    int s, u, top, size;
+    Elm *i;
+
+    for (s = 1; s <= n; s++) {
+        if (visited[s])
+            continue;
+
+        top = 0;
+        size = 0;
+        stack[top++] = s;
+        visited[s] = 1;
+
+        while (top > 0) {
+            u = stack[--top];
+            size++;
+            for (i = g->adj[u].head; i != NULL; i = i->next) {
+                if (!visited[i->x]) {
+                    visited[i->x] = 1;   /* стекэнд оруулахдаа тэмдэглэнэ */
+                    stack[top++] = i->x;
+                }
+            }
+        }
+        cc[++cc[0]] = size;
+    }
+
+    free(visited);
+    free(stack);
 }
 
 /*
@@ -32,5 +61,7 @@ void gr_connected_components(Graph *g, int *cc)
 */
 void gr_add_edge(Graph *g, int x, int y)
 {
-    /* Энд функцийг хэрэгжүүл */
+    l_push_back(&g->adj[x], y);
+    l_push_back(&g->adj[y], x);
+    g->m++;
 }
